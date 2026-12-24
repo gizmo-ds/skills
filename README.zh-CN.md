@@ -8,7 +8,7 @@
 
 | 技能 | 平台 | 说明 |
 | --- | --- | --- |
-| [`gamescope-headless-screenshot`](./skills/gamescope-headless-screenshot/SKILL.md) | Linux | 通过 `gamescope --backend headless` 在纯离屏虚拟显示环境中启动 Minecraft 客户端（Fabric、NeoForge、Forge、Stonecutter、Architectury）或其他 OpenGL/Vulkan GUI 应用，借助内置的 X11 XTest 辅助工具（`xctl`）驱动键鼠交互并截取高清画面——不弹窗、不抢焦点、不播放声音。 |
+| [`linux-headless-gui`](./skills/linux-headless-gui/SKILL.md) | Linux | 在纯离屏虚拟显示环境中启动、交互测试并截取 Linux GUI 应用与游戏画面——不弹窗、不抢焦点、不播放声音。按场景自动选择双后端：**wlroots headless**（`labwc`/`cage`/`sway` + `grim` + 零依赖 `wlrctl.py`）覆盖原生 Wayland/XWayland/GTK/Qt/Electron/OpenGL/Vulkan 桌面应用，**gamescope headless**（`gamescope --backend headless` + `xctl`）覆盖 Minecraft 客户端与全屏 3D 游戏。 |
 
 ## 安装方式
 
@@ -19,21 +19,24 @@
 npx skills add gizmo-ds/skills
 
 # 直接安装指定技能（追加 -g 可安装到全局）
-npx skills add gizmo-ds/skills --skill gamescope-headless-screenshot
+npx skills add gizmo-ds/skills --skill linux-headless-gui
 ```
 
 ### 手动安装
 
 克隆本仓库后，将 `skills/<skill-name>` 目录复制或软链接到你的 Agent 技能目录（例如 `~/.agents/skills/`、`~/.claude/skills/`，或项目内的 `.agents/skills/`）。
 
-> **`gamescope-headless-screenshot` 环境要求：** 需要 Linux 环境，并已安装 `gamescope`、`gcc` 及 X11/XTest 开发库（`libX11`、`libXtst`）。技能运行时会自动将输入辅助工具 `xctl.c` 编译至隔离的临时运行时目录。
+> **`linux-headless-gui` 环境要求：**
+> - **wlroots 后端（桌面 GUI 默认首选）：** 需要支持 headless 后端的 wlroots 合成器（推荐 `labwc`，也支持 `cage` / `sway`）、`grim` 和 `python3`。内置 `wlrctl.py` 仅依赖 Python 标准库，无需编译。
+> - **gamescope 后端（Minecraft 与全屏 3D 游戏）：** 需要 `gamescope`、`gcc` 及 X11/XTest 开发库（`libX11`、`libXtst`）。使用时会自动将内置的 `xctl.c` 编译至隔离临时目录。
 
 ## 目录结构
 
 ```text
 skills/
 └── <skill-name>/
-    ├── SKILL.md      # 技能元数据（name、description）与操作步骤说明
+    ├── SKILL.md      # 技能元数据（name、description）与路由/主流程说明
+    ├── references/   # 按需加载的后端详细文档（可选）
     └── scripts/      # 技能附带的辅助脚本或工具源码（可选）
 ```
 
