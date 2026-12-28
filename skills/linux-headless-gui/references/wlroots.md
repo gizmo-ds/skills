@@ -2,7 +2,8 @@
 
 Default backend for Linux desktop GUI apps: native Wayland, XWayland, GTK, Qt,
 Electron, multi-window apps, dialogs, menus, and OpenGL/Vulkan apps that need
-reliable full-frame screenshots via `grim`.
+reliable full-frame screenshots via `grim`. For Minecraft client GUIs, follow
+[Minecraft Clients](#minecraft-clients-cage) instead of Steps 1–4.
 
 ## Prerequisites
 
@@ -164,6 +165,57 @@ and state, and share their full paths with the user.
 
 3. Remove `"$WLR_RUN"` once logs are no longer needed, keeping `"$OUT_DIR"`.
 
+## Minecraft Clients (`cage`)
+
+`cage` fills the output with the game window, so window coordinates equal output
+coordinates. It exits together with the game and returns its exit code. In
+`labwc` the window floats, and every click needs the window offset.
+
+1. **Find the run command and directory.** Check `settings.gradle(.kts)` or
+   `stonecutter.gradle.kts` for the client task (e.g., `./gradlew runClient` or
+   `./gradlew :<version>-<loader>:runClient`). The run directory contains
+   `options.txt` (commonly `run/` or `runs/client/`).
+2. **Prepare `options.txt`.** Back it up if it exists, then set these keys. On a
+   first launch, create the file with them:
+
+   ```text
+   onboardAccessibility:false
+   narrator:0
+   fullscreen:false
+   guiScale:2
+   ```
+
+   The first two skip the first-launch screen and its narrator, which can crash
+   the game when audio is blocked.
+3. **Launch** as a background task:
+
+   ```bash
+   WLR_RUN=$(mktemp -d /tmp/wlr-runtime.XXXXXX)
+   chmod 700 "$WLR_RUN"
+   env -u WAYLAND_DISPLAY -u DISPLAY -u CI \
+     XDG_RUNTIME_DIR="$WLR_RUN" \
+     WLR_BACKENDS=headless \
+     WLR_LIBINPUT_NO_DEVICES=1 \
+     ALSOFT_DRIVERS=null \
+     SDL_AUDIODRIVER=dummy \
+     PULSE_SERVER=/nonexistent \
+     PIPEWIRE_REMOTE=/nonexistent \
+     cage -- <launch-command> > "$WLR_RUN/cage.log" 2>&1
+   ```
+
+   `-u CI` stops Fabric Loom from requiring `xvfb-run`.
+4. **Connect.** Wait for the socket, set `WL_DISP` as in Step 2, define `run_wl`
+   and resize as in Step 3. Resize before the game window opens.
+5. **Verify startup.** The log must show `OpenAL initialized on device No Output`.
+   Input sent while the loading overlay is still fading out is ignored.
+6. **Interact and capture** with Steps 5 and 6. Both `grim` and Minecraft's own
+   `F2` (saved to `<runDir>/screenshots/`) work at full resolution.
+7. **Quit** through **Quit Game** on the title screen, wait for `cage` to exit
+   and check its exit code. Restore `options.txt` and remove `"$WLR_RUN"`.
+
+Turning the camera in a world needs pointer lock and relative motion, which
+`wlrctl.py` does not send. Use the [gamescope backend](./gamescope.md) for that.
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
@@ -174,4 +226,6 @@ and state, and share their full paths with the user.
 | X11-only app fails with `cannot open display` | `DISPLAY` was unset for an X11 app | Read `xwayland is running on display :<N>` from `"$WLR_RUN/labwc.log"` and pass `DISPLAY=:<N>` |
 | `wlrctl: Unsupported non-ASCII/control character` | `wlrctl.py type` supports printable ASCII | Pipe UTF-8 text into `run_wl wl-copy` and paste with `run_wl python3 "$WLRCTL" key Ctrl+v` |
 | `cage` stays alive after `SIGTERM` | `cage` waits for its child process to exit | Terminate the child app PID (or send `Alt+F4`) first, then kill `cage` if still running |
+| Minecraft exits during its first launch with a PulseAudio error | The narrator spoke while audio was blocked | Set `onboardAccessibility:false` and `narrator:0` in `options.txt` before launching |
+| `runClient` fails because `xvfb-run` is missing | Fabric Loom detected `CI` | Launch with `env -u CI` |
 | Sound plays on host speakers | App ignored `PULSE_SERVER` / `PIPEWIRE_REMOTE` | Set `ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy PULSE_SERVER=/nonexistent PIPEWIRE_REMOTE=/nonexistent` |

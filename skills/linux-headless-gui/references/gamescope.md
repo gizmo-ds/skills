@@ -1,9 +1,10 @@
 # gamescope Headless Backend (`gamescope --backend headless` + `xctl`)
 
-Best backend for Minecraft clients (Fabric, NeoForge, Forge, Stonecutter,
-Architectury) and fullscreen OpenGL/Vulkan 3D games that benefit from
-gamescope's fullscreen resolution emulation, pointer handling, and native
-in-game screenshot shortcuts (such as Minecraft `F2`).
+Backend for pointer-locked gameplay (such as moving around a Minecraft world) and
+fullscreen OpenGL/Vulkan 3D games that benefit from gamescope's fullscreen
+resolution emulation and pointer handling. For Minecraft menus and mod screens,
+prefer [`cage`](./wlroots.md#minecraft-clients-cage): it exits cleanly and
+returns the game's exit code.
 
 ## Prerequisites
 
@@ -168,4 +169,5 @@ DISPLAY=:<N> "$XCTL" key F2
 | `xctl: cannot open DISPLAY` | Wrong display number or `gamescope` exited early | Re-check `Starting Xwayland on :<N>` and errors in `gamescope.log` |
 | Clicks miss buttons in Minecraft | Different `guiScale` or windowed mode | Set `fullscreen:true` temporarily, take an `F2` probe shot, and measure coordinates on that PNG |
 | Blank / black X11 root screenshots | Vulkan/DRM surface readback under headless `gamescope` | Use app's native screenshot hotkey (`F2` in Minecraft), or switch to the [wlroots backend](./wlroots.md) (`labwc` + `grim`) |
+| `gamescope` ends with `SIGSEGV` after the game quit normally | `gamescope` can crash during its own shutdown (seen on NVIDIA) | Judge the run by the game's log (e.g., `Stopping!` and `BUILD SUCCESSFUL`), not by the exit code of `gamescope` |
 | Sound plays on host speakers | App ignored `ALSOFT_DRIVERS=null` | Ensure `SDL_AUDIODRIVER=dummy PULSE_SERVER=/nonexistent PIPEWIRE_REMOTE=/nonexistent` are set |

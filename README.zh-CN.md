@@ -8,7 +8,7 @@
 
 | 技能 | 平台 | 说明 |
 | --- | --- | --- |
-| [`linux-headless-gui`](./skills/linux-headless-gui/SKILL.md) | Linux | 在纯离屏虚拟显示环境中启动、交互测试并截取 Linux GUI 应用与游戏画面——不弹窗、不抢焦点、不播放声音。按场景自动选择双后端：**wlroots headless**（`labwc`/`cage`/`sway` + `grim` + 零依赖 `wlrctl.py`）覆盖原生 Wayland/XWayland/GTK/Qt/Electron/OpenGL/Vulkan 桌面应用，**gamescope headless**（`gamescope --backend headless` + `xctl`）覆盖 Minecraft 客户端与全屏 3D 游戏。 |
+| [`linux-headless-gui`](./skills/linux-headless-gui/SKILL.md) | Linux | 在纯离屏虚拟显示环境中启动、交互测试并截取 Linux GUI 应用与游戏画面——不弹窗、不抢焦点、不播放声音。按场景自动选择双后端：**wlroots headless**（`labwc`/`cage`/`sway` + `grim` + 零依赖 `wlrctl.py`）覆盖原生 Wayland/XWayland/GTK/Qt/Electron/OpenGL/Vulkan 桌面应用与 Minecraft 客户端 GUI，**gamescope headless**（`gamescope --backend headless` + `xctl`）覆盖需要锁定鼠标的游戏操作与全屏 3D 游戏。 |
 
 ## 安装方式
 
@@ -27,8 +27,8 @@ npx skills add gizmo-ds/skills --skill linux-headless-gui
 克隆本仓库后，将 `skills/<skill-name>` 目录复制或软链接到你的 Agent 技能目录（例如 `~/.agents/skills/`、`~/.claude/skills/`，或项目内的 `.agents/skills/`）。
 
 > **`linux-headless-gui` 环境要求：**
-> - **wlroots 后端（桌面 GUI 默认首选）：** 需要支持 headless 后端的 wlroots 合成器（推荐 `labwc`，也支持 `cage` / `sway`）、`grim` 和 `python3`。内置 `wlrctl.py` 仅依赖 Python 标准库，无需编译。
-> - **gamescope 后端（Minecraft 与全屏 3D 游戏）：** 需要 `gamescope`、`gcc` 及 X11/XTest 开发库（`libX11`、`libXtst`）。使用时会自动将内置的 `xctl.c` 编译至隔离临时目录。
+> - **wlroots 后端（桌面 GUI 与 Minecraft GUI 默认首选）：** 需要支持 headless 后端的 wlroots 合成器（桌面应用推荐 `labwc`，Minecraft 使用 `cage`，也支持 `sway`）、`grim` 和 `python3`。内置 `wlrctl.py` 仅依赖 Python 标准库，无需编译。
+> - **gamescope 后端（锁定鼠标的游戏操作与全屏 3D 游戏）：** 需要 `gamescope`、`gcc` 及 X11/XTest 开发库（`libX11`、`libXtst`）。使用时会自动将内置的 `xctl.c` 编译至隔离临时目录。
 
 ## 目录结构
 
